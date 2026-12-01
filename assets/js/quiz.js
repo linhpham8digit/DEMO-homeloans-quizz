@@ -22,7 +22,7 @@
                  "Refinance my SMSF’s existing loan", "Not sure yet"];
 
   // Home loans price bands. First home buyers see bands that follow each state's price levels;
-  // every other buying path, and a first home buyer with no state yet, sees one shared list.
+  // next home and investment buyers see one shared list.
   var FIRST_HOME_PRICES = {
     NSW: ["Under $800k", "$800k to $1m", "$1m to $1.5m"],
     VIC: ["Under $600k", "$600k to $950k", "$950k to $1.5m"],
@@ -33,11 +33,13 @@
     ACT: ["Under $750k", "$750k to $1m", "$1m to $1.5m"],
     NT: ["Under $750k", "$750k to $1m", "$1m to $1.5m"]
   };
+  var UNSURE_EQUITY = "We’ll calculate your equity if you’re unsure";
   var BUY_TAIL = ["$1.5m to $2.5m", "$2.5m+", "Not sure"];
   function homePrices(goal, state) {
     if (goal === "Refinance my loan") return ["Under $500k", "$500k to $750k", "$750k to $1m", "$1m to $1.5m", "$1.5m+", "Not sure"];
     var head = goal === "Buy my first home" && FIRST_HOME_PRICES[state];
-    return (head || ["Under $600k", "$600k to $1m", "$1m to $1.5m"]).concat(BUY_TAIL);
+    if (head) return head.concat(BUY_TAIL);
+    return ["Under $625k", "$625k to $950k", "$950k to $1.25m", "$1.25m to $1.9m", "$1.9m+", "Not sure"];
   }
 
   function allSteps(ans) {
@@ -54,8 +56,8 @@
         { key: "price_band", q: refi ? "Roughly how much is the loan?" : "Roughly what price?", o: homePrices(g, ans.state) },
         { key: "deposit_band",
           q: refi ? "How much equity do you have?" : first ? "How much deposit do you have?" : "How much deposit or equity do you have?",
-          o: refi ? ["Under 20%", "20 to 30%", "30 to 40%", "40%+", "Not sure"]
-                  : ["Under 5%", "5 to 10%", "10 to 20%", "20%+", "Not sure"] },
+          o: refi ? ["Under 20%", "20 to 30%", "30 to 40%", "40%+", UNSURE_EQUITY]
+                  : ["Under 5%", "5 to 10%", "10 to 20%", "20%+", first ? "Not sure" : UNSURE_EQUITY] },
         { key: "residency", q: "What’s your residency status?",
           o: ["Australian citizen", "Permanent resident", "Temporary visa holder", "Non-resident"] }
       ];
